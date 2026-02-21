@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti, Mi Helencita</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Estrellas animadas de fondo */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Contenedor principal */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Título principal */
+        .main-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            color: #e94560;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+            animation: fadeInDown 1.5s ease-out;
+        }
+
+        .subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: #eaeaea;
+            text-align: center;
+            margin-bottom: 50px;
+            font-style: italic;
+            opacity: 0.9;
+            animation: fadeInUp 1.5s ease-out 0.5s both;
+        }
+
+        /* Grid de botones */
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+            animation: fadeIn 2s ease-out 1s both;
+        }
+
+        /* Tarjetas de estado de ánimo */
+        .mood-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .mood-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .mood-card:hover::before {
+            left: 100%;
+        }
+
+        .mood-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(233, 69, 96, 0.2);
+            border-color: rgba(233, 69, 96, 0.3);
+        }
+
+        .mood-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            transition: transform 0.3s;
+        }
+
+        .mood-card:hover .mood-icon {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .mood-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .mood-description {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+        }
+
+        /* Colores específicos para cada estado */
+        .mood-triste:hover { border-color: #74b9ff; box-shadow: 0 20px 40px rgba(116, 185, 255, 0.3); }
+        .mood-enojada:hover { border-color: #ff7675; box-shadow: 0 20px 40px rgba(255, 118, 117, 0.3); }
+        .mood-desmotivada:hover { border-color: #fdcb6e; box-shadow: 0 20px 40px rgba(253, 203, 110, 0.3); }
+        .mood-feliz:hover { border-color: #55efc4; box-shadow: 0 20px 40px rgba(85, 239, 196, 0.3); }
+        .mood-cansada:hover { border-color: #a29bfe; box-shadow: 0 20px 40px rgba(162, 155, 254, 0.3); }
+        .mood-insegura:hover { border-color: #fd79a8; box-shadow: 0 20px 40px rgba(253, 121, 168, 0.3); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2d3561 0%, #1a1f3a 100%);
+            border: 2px solid rgba(233, 69, 96, 0.3);
+            border-radius: 30px;
+            padding: 50px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            transform: scale(0.7) translateY(50px);
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-btn:hover {
+            color: #e94560;
+            background: rgba(233, 69, 96, 0.1);
+            transform: rotate(90deg);
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .modal-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #e94560;
+            margin-bottom: 25px;
+        }
+
+        .modal-quote {
+            font-family: 'Lora', serif;
+            font-size: 1.4rem;
+            color: #fff;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-style: italic;
+            position: relative;
+            padding: 0 20px;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-quote::before,
+        .modal-quote::after {
+            content: '"';
+            font-size: 3rem;
+            color: #e94560;
+            opacity: 0.3;
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .modal-quote::before {
+            top: -10px;
+            left: -10px;
+        }
+
+        .modal-quote::after {
+            bottom: -30px;
+            right: -10px;
+        }
+
+        .modal-author {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: floatUp 4s ease-in forwards;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(100vh) rotate(0deg) scale(0);
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) rotate(45deg) scale(1);
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-10vh) rotate(360deg) scale(0.5);
+            }
+        }
+
+        /* Animaciones de entrada */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.8rem;
+            }
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            .mood-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal-content {
+                padding: 30px;
+            }
+            .modal-quote {
+                font-size: 1.2rem;
+                min-height: 120px;
+            }
+        }
+
+        /* Efecto de brillo */
+        .glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(233, 69, 96, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        /* Indicador de que hay más frases */
+        .more-indicator {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 15px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <!-- Estrellas de fondo -->
+    <div class="stars" id="stars"></div>
+    
+    <!-- Efecto de brillo -->
+    <div class="glow" style="top: 10%; left: 10%;"></div>
+    <div class="glow" style="bottom: 10%; right: 10%; animation-delay: 2s;"></div>
+
+    <!-- Contenedor de corazones flotantes -->
+    <div class="hearts-container" id="heartsContainer"></div>
+
+    <div class="container">
+        <h1 class="main-title">Para Ti, Mi Helencita</h1>
+        <p class="subtitle">Un rincón de palabras para cada momento de tu corazón</p>
+
+        <div class="mood-grid">
+            <div class="mood-card mood-triste" onclick="showQuote('triste')">
+                <span class="mood-icon">🌧️</span>
+                <h3 class="mood-title">Cuando estés triste</h3>
+                <p class="mood-description">Para secar esas lágrimas y recordarte lo especial que eres</p>
+            </div>
+
+            <div class="mood-card mood-enojada" onclick="showQuote('enojada')">
+                <span class="mood-icon">🌩️</span>
+                <h3 class="mood-title">Cuando estés enojada</h3>
+                <p class="mood-description">Para calmar la tormenta y abrazar tu corazón</p>
+            </div>
+
+            <div class="mood-card mood-desmotivada" onclick="showQuote('desmotivada')">
+                <span class="mood-icon">🍂</span>
+                <h3 class="mood-title">Cuando estés desmotivada</h3>
+                <p class="mood-description">Para recordarte tu fuerza y la luz que llevas dentro</p>
+            </div>
+
+            <div class="mood-card mood-feliz" onclick="showQuote('feliz')">
+                <span class="mood-icon">☀️</span>
+                <h3 class="mood-title">Cuando estés feliz</h3>
+                <p class="mood-description">Para celebrar tu sonrisa y multiplicar tu alegría</p>
+            </div>
+
+            <div class="mood-card mood-cansada" onclick="showQuote('cansada')">
+                <span class="mood-icon">🌙</span>
+                <h3 class="mood-title">Cuando estés cansada</h3>
+                <p class="mood-description">Para darte descanso y recordarte que puedes pausar</p>
+            </div>
+
+            <div class="mood-card mood-insegura" onclick="showQuote('insegura')">
+                <span class="mood-icon">🦋</span>
+                <h3 class="mood-title">Cuando te sientas insegura</h3>
+                <p class="mood-description">Para recordarte tu belleza única e irrepetible</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="modal-icon" id="modalIcon">💝</div>
+            <h2 class="modal-title" id="modalTitle">Título</h2>
+            <p class="modal-quote" id="modalQuote">Frase romántica aquí...</p>
+            <p class="modal-author">Con todo mi cariño, para ti</p>
+            <p class="more-indicator">Toca el botón de nuevo para otra frase ✨</p>
+        </div>
+    </div>
+
+    <script>
+        // Generar estrellas
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Banco de frases románticas y poéticas - CADA UNA DIFERENTE
+        const quotes = {
+            triste: [
+                "Helencita, incluso en los días grises, tu sonrisa es el arcoíris que ilumina mi mundo. No estás sola, mi corazón camina junto al tuyo en cada paso.",
+                "Las lágrimas son el lenguaje del alma cuando las palabras no alcanzan. Déjame ser el hombro donde descansar, el refugio donde tu corazón encuentre paz.",
+                "Después de cada tormenta, el cielo aprende a brillar más hermoso. Tú eres mi cielo, y juntos haremos que salga el sol de nuevo.",
+                "Tu tristeza es temporal, pero mi cariño por ti es eterno. Como las estrellas que brillan en la oscuridad, tu luz nunca se apaga.",
+                "El mundo puede ser cruel a veces, pero en mis brazos siempre encontrarás calor. Eres más fuerte de lo que crees, Helencita.",
+                "Cuando llores, quiero ser el pañuelo que seque tus lágrimas. Cuando sufras, quiero ser la medicina que cure tu dolor.",
+                "No hay nube oscura que no traiga agua para las flores. Esta tristeza está regando el jardín de tu alma para que florezca más fuerte.",
+                "Helencita, eres como la luna: incluso en tus fases oscuras, sigues siendo hermosa y completa. Yo veo tu luz siempre.",
+                "Permítete sentir, permítete llorar. Pero recuerda que al final del túnel siempre estoy yo, esperando con un abrazo.",
+                "Las heridas del corazón sanan con tiempo y amor. Te doy las dos cosas: mi tiempo infinito y mi amor incondicional."
+            ],
+            enojada: [
+                "Respira profundo, Helencita. Tu furia es fuego que consume, pero también es pasión que demuestra cuánto sientes. Déjame ser el agua que calma.",
+                "Está bien enfadararse, está bien sentir. Tus emociones son válidas, como lo es mi cariño incondicional por cada faceta de tu ser.",
+                "Cierra los ojos y cuenta hasta diez... Ahora imagina que estoy ahí, tomando tu mano, sin juzgar, solo queriéndote. Esa es mi promesa.",
+                "La ira pasa, pero lo que siento por ti permanece. Eres un volcán de emociones hermosas, y yo elijo quedarme incluso cuando haya lava.",
+                "Dime qué te duele, no para arreglarlo, sino para acompañarte. Tu enojo es una señal de que algo importa, y tú importas más que todo.",
+                "Helencita, tu fuego no me quema, me calienta el alma. Eres intensa porque sientes profundo, y eso es lo que más amo de ti.",
+                "Cuando el mundo te saque de quicio, recuerda que aquí tienes un puerto seguro donde descargar toda esa tormenta.",
+                "No te pido que no te enojes, te pido que no te quedes ahí. Déjame ayudarte a transformar esa rabia en algo hermoso.",
+                "Eres un huracán de emociones, Helencita, y yo soy el cielo que aprende a bailar con tu viento. Juntos somos naturaleza pura.",
+                "Tu enojo es válido, tu rabia es justa. Pero no olvides que al otro lado de esa emoción, yo sigo amándote exactamente igual."
+            ],
+            desmotivada: [
+                "Recuerda quién eres, Helencita: una guerrera que ha superado tantas batallas. Este cansancio es solo una pausa, no tu destino.",
+                "Las montañas más altas se escalan paso a paso. No necesitas ver la cima ahora, solo necesitas dar un paso más. Y si no puedes, yo cargo contigo.",
+                "El fracaso es solo la vida enseñándote una lección disfrazada. Tú tienes en ti todo lo que necesitas para brillar.",
+                "Incluso los árboles más fuertes pierden sus hojas en otoño, pero siempre vuelven a florecer. Este invierno también pasará, y seré tu primavera.",
+                "No tienes que ser perfecta, solo tienes ser tú. Y 'tú' es alguien que ya ha logrado cosas increíbles. Descansa, pero no abandones.",
+                "Helencita, el éxito no es llegar primero, es no rendirse. Y tú, mi vida, tienes una fuerza interior que asombra al mundo.",
+                "Cuando todo parezca cuesta arriba, recuerda que las estrellas más brillantes son las que han resistido la mayor presión.",
+                "No estás estancada, estás en incubación. Como la oruga que se transforma, tú estás preparándote para volar más alto.",
+                "Déjame recordarte todas las veces que pensaste que no podías y lo lograste. Esa misma fuerza vive en ti ahora, Helencita.",
+                "El camino es largo, pero cada paso cuenta. Y yo estaré aquí celebrando cada pequeña victoria contigo."
+            ],
+            feliz: [
+                "Tu risa es mi canción favorita en este mundo. Cuando sonríes, Helencita, el universo entero conspira a tu favor.",
+                "La felicidad te sienta tan bien que iluminas todo a tu alrededor. Guarda este momento en tu corazón, es un tesoro.",
+                "Eres como el sol de mediodía: cálida, brillante y capaz de hacer florecer todo lo que toca. Nunca dejes de brillar.",
+                "En tus momentos de alegría encuentro mi paz. Tu felicidad es mi felicidad, reflejada en el espejo de nuestros corazones.",
+                "Baila, ríe, celebra la vida. Eres pura magia cuando estás feliz, y yo soy el hechicero más afortunado por presenciar tu encanto.",
+                "Helencita radiante, cuando sonríes se me olvidan todos los problemas del mundo. Eres mi dosis diaria de felicidad.",
+                "Tu alegría es contagiosa, tu risa es medicina. Gracias por permitirme ser parte de estos momentos de luz pura.",
+                "Hoy el cielo está celoso porque nadie brilla más que tú. Eres la estrella más hermosa de mi universo entero.",
+                "Capturar tu sonrisa en foto es guardar un rayo de sol en el bolsillo. Eres mi tesoro más preciado, Helencita.",
+                "Cuando estás feliz, el tiempo se detiene y todo es perfecto. Quiero coleccionar estos momentos contigo toda la vida."
+            ],
+            cansada: [
+                "Está bien detenerse, está bien descansar. El mundo puede esperar, pero mi necesidad de cuidarte no. Cierra los ojos, suelta todo.",
+                "El descanso no es rendirse, es recargar fuerzas para volar más alto. Eres un ave hermosa que necesita su nido, y yo seré tu refugio.",
+                "Duerme, sueña, desconecta. Mañana será otro día y yo seguiré aquí, queriéndote igual, sin importar si es lunes o domingo.",
+                "Tus ojos cansados cuentan historias de esfuerzo y dedicación. Mérito que nadie te quita. Ahora permítete ser cuidada sin hacer nada.",
+                "La luna también se toma descansos entre fases, y nadie la culpa. Tú eres mi luna, y en tus fases oscuras te quiero igual.",
+                "Helencita agotada, déjame ser tu colchón emocional. Aquí puedes caer, puedes desmoronarte, yo te armo de nuevo.",
+                "No tienes que ser fuerte siempre. Hoy puedes ser vulnerable, puedes ser débil, puedes ser solo una niña que necesita mimos.",
+                "El cansancio físico se cura con sueño, pero el del alma se cura con amor. Déjame amarte hasta que recuperes tu energía.",
+                "Apaga el mundo un rato, Helencita. Aquí estoy yo para vigilar tus sueños y asegurarme de que descanses en paz.",
+                "Incluso las guerreras necesitan su tiempo de paz. Has luchado tanto, mereces este descanso y mil más."
+            ],
+            insegura: [
+                "Si pudieras verte con mis ojos, entenderías por qué me quedo sin aliento. Eres arte viviente, poesía caminante, belleza pura.",
+                "Las dudas son mentiras que nos contamos cuando olvidamos quiénes somos. Tú eres suficiente, eres más que suficiente, eres todo.",
+                "Tus 'defectos' son los pinceles que pintan tu unicidad. No cambiaría ni una línea de tu historia, ni una curva de tu cuerpo.",
+                "La belleza está en los ojos de quien mira, y yo veo en ti un universo entero. Estrellas, galaxias y milagros... todo eso eres tú.",
+                "No necesitas encajar en moldes que no te pertenecen. Eres original, rara, perfectamente imperfecta. Y eso es lo que me enamora.",
+                "Helencita, cuando te miro no veo errores, veo una obra maestra en construcción. Y cada día te encuentro más hermosa.",
+                "La inseguridad es solo olvidar tu propia magia. Déjame ser el espejo que te recuerde lo radiante que eres.",
+                "No compares tu capítulo 1 con el capítulo 20 de otra persona. Tu historia es única y te está haciendo exactamente quien debes ser.",
+                "Eres como una flor rara que no se da en cualquier jardín. Por eso eres tan especial, por eso te valoro tanto.",
+                "Los demás pueden ver tu exterior, pero yo veo tu alma. Y esa, Helencita, es la parte más hermosa de ti."
+            ]
+        };
+
+        const icons = {
+            triste: '🌧️',
+            enojada: '🌩️',
+            desmotivada: '🍂',
+            feliz: '☀️',
+            cansada: '🌙',
+            insegura: '🦋'
+        };
+
+        const titles = {
+            triste: 'Para tu corazón triste',
+            enojada: 'Para calmar tu tormenta',
+            desmotivada: 'Para recordarte tu fuerza',
+            feliz: 'Para celebrar tu luz',
+            cansada: 'Para tu merecido descanso',
+            insegura: 'Para recordarte tu belleza'
+        };
+
+        // Variable para evitar repetir la última frase
+        let lastQuotes = {};
+
+        function showQuote(mood) {
+            const modal = document.getElementById('modal');
+            const modalIcon = document.getElementById('modalIcon');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalQuote = document.getElementById('modalQuote');
+            
+            // Obtener frases disponibles (excluyendo la última mostrada)
+            const moodQuotes = quotes[mood];
+            let availableQuotes = moodQuotes;
+            
+            if (lastQuotes[mood] !== undefined && moodQuotes.length > 1) {
+                availableQuotes = moodQuotes.filter((q, index) => index !== lastQuotes[mood]);
+            }
+            
+            // Seleccionar frase aleatoria
+            const randomIndex = Math.floor(Math.random() * availableQuotes.length);
+            const selectedQuote = availableQuotes[randomIndex];
+            
+            // Guardar el índice real de la frase seleccionada
+            const realIndex = moodQuotes.indexOf(selectedQuote);
+            lastQuotes[mood] = realIndex;
+            
+            modalIcon.textContent = icons[mood];
+            modalTitle.textContent = titles[mood];
+            modalQuote.textContent = selectedQuote;
+            
+            modal.classList.add('active');
+            createHearts();
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'modal' || event.target.className === 'close-btn') {
+                document.getElementById('modal').classList.remove('active');
+            }
+        }
+
+        function createHearts() {
+            const container = document.getElementById('heartsContainer');
+            const hearts = ['❤️', '💖', '💗', '💓', '💕', '😍', '🥰'];
+            
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    heart.style.fontSize = (Math.random() * 1 + 1) + 'rem';
+                    container.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 4000);
+                }, i * 200);
+            }
+        }
+
+        // Cerrar con tecla ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Inicializar
+        createStars();
+    </script>
+</body>
+</html>
